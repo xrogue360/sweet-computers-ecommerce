@@ -66,13 +66,13 @@ Then add **Environment variables** (same screen) — see `.env.example` for desc
 | Name | Value |
 |---|---|
 | `NODE_ENV` | `production` |
-| `APP_URL` | `https://your-domain` (no trailing slash; must be https) |
+| `APP_URL` | `https://sweetcomputersandcommunication.com` (no trailing slash; must be https) |
 | `DATABASE_URL` | from step 1 |
 | `SESSION_SECRET` | 64+ random chars: `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"` |
 | `TRUST_PROXY` | `true` |
 | `LOG_LEVEL` | `info` |
-| `RESEND_API_KEY`, `MAIL_FROM`, `ADMIN_ALERT_EMAIL` | **Recommended email setup** — see “Email with Resend” below. `MAIL_FROM` must be on the domain you verified in Resend, e.g. `"Sweet Computers <no-reply@your-domain>"` |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS` | Alternative to Resend: a cPanel email account (e.g. `mail.your-domain`, port 465, secure `true`). Ignored when `RESEND_API_KEY` is set |
+| `RESEND_API_KEY`, `MAIL_FROM`, `ADMIN_ALERT_EMAIL` | **Recommended email setup** — see “Email with Resend” below. `MAIL_FROM` must be on the domain you verified in Resend, e.g. `"Sweet Computers <no-reply@sweetcomputersandcommunication.com>"` |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS` | Alternative to Resend: a cPanel email account (e.g. `mail.sweetcomputersandcommunication.com`, port 465, secure `true`). Ignored when `RESEND_API_KEY` is set |
 | `PAYSTACK_PUBLIC_KEY`, `PAYSTACK_SECRET_KEY` | Phase 4 — start with `pk_test_`/`sk_test_` keys |
 | `UPLOAD_DIR` | Optional. Folder for uploaded images; defaults to `uploads/` in the app folder |
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Optional. Store images in Cloudinary instead of on the server |
@@ -94,7 +94,7 @@ npm run prisma:migrate:deploy # applies migrations; never drops data
 npm run seed:base             # roles, permissions, categories, empty settings (idempotent, safe to re-run)
 
 # Create the real owner account (password is not stored in shell history if you prefix with a space)
- ADMIN_EMAIL='owner@your-domain' ADMIN_PASSWORD='a-strong-password-1' ADMIN_FIRST_NAME='…' ADMIN_LAST_NAME='…' npm run admin:create
+ ADMIN_EMAIL='owner@sweetcomputersandcommunication.com' ADMIN_PASSWORD='a-strong-password-1' ADMIN_FIRST_NAME='…' ADMIN_LAST_NAME='…' npm run admin:create
 ```
 
 > cPanel's **"Run NPM Install"** button runs a production-only install. Use the terminal command above
@@ -117,9 +117,9 @@ then on the server run `npm ci --omit=dev && npx prisma generate`.
    **Fix every FAIL before going live**; read the warnings. (It needs the dev dependencies installed, as the build does.)
 1. Setup Node.js App → **Restart**.
 2. Check:
-   - `https://your-domain/api/health` → `{"status":"ok","db":"ok",…}` and honest integration flags.
-   - `https://your-domain/` loads the store; refresh on `https://your-domain/category/computers-laptops` still works (SPA fallback).
-   - `https://your-domain/robots.txt` disallows `/admin`, `/account`, `/checkout`.
+   - `https://sweetcomputersandcommunication.com/api/health` → `{"status":"ok","db":"ok",…}` and honest integration flags.
+   - `https://sweetcomputersandcommunication.com/` loads the store; refresh on `https://sweetcomputersandcommunication.com/category/computers-laptops` still works (SPA fallback).
+   - `https://sweetcomputersandcommunication.com/robots.txt` disallows `/admin`, `/account`, `/checkout`.
    - Sign in as the owner at `/login` → `/admin` shows the role and permissions.
 3. Logs: the Node.js app writes to `~/sweet-computers/stderr.log` (path shown in the app screen). Logs are JSON lines.
 
@@ -137,10 +137,41 @@ then on the server run `npm ci --omit=dev && npx prisma generate`.
 - [ ] Sample products removed; real products, prices and stock entered.
 - [ ] Staff accounts invited with the right roles; the owner account uses a strong, unique password.
 - [ ] Backups scheduled (section 8) and one restore tested.
-- [ ] Submit `https://your-domain/sitemap.xml` in Google Search Console.
+- [ ] Submit `https://sweetcomputersandcommunication.com/sitemap.xml` in Google Search Console.
 - [ ] Run Lighthouse (Chrome DevTools → Lighthouse) on the home, a category and a product page.
 
 ## 6. Domain, subdomain and SSL
+
+### Your domain: `sweetcomputersandcommunication.com`
+
+The live address is **https://sweetcomputersandcommunication.com** (no `www`). Visitors who type `www.sweetcomputersandcommunication.com` are redirected there
+automatically (the app does this in production; it matters because sign-in, cart and checkout only accept requests
+from the main address).
+
+1. **Point the domain at HorganHost.** At the company where you bought the domain, set the nameservers to the two
+   HorganHost gave you (`nsa1.webhostingbliss.com`, `nsa2.webhostingbliss.com`). Or keep your nameservers and add
+   **A records** for `@` and `www` pointing to the server IP HorganHost gave you. Changes can take a few hours.
+2. In cPanel, make sure `sweetcomputersandcommunication.com` is the account's main domain (or add it under **Domains**).
+3. **SSL:** SSL/TLS Status → **Run AutoSSL**. The certificate must cover both `sweetcomputersandcommunication.com` and `www.sweetcomputersandcommunication.com`.
+   Then **Domains → Force HTTPS Redirect** → on.
+4. **Setup Node.js App → Application URL:** `sweetcomputersandcommunication.com`. Environment variables:
+
+   | Variable | Value |
+   |---|---|
+   | `NODE_ENV` | `production` |
+   | `APP_URL` | `https://sweetcomputersandcommunication.com` (exactly; no `www`, no trailing slash) |
+   | `TRUST_PROXY` | `true` |
+   | `MAIL_FROM` | `"Sweet Computers <no-reply@sweetcomputersandcommunication.com>"` |
+   | `ADMIN_ALERT_EMAIL` | the inbox that should get new-order alerts |
+   | `DATABASE_URL`, `SESSION_SECRET`, `RESEND_API_KEY`, `PAYSTACK_*` | your own secret values (never in git) |
+
+5. **Resend:** Domains → Add domain → `sweetcomputersandcommunication.com`, then copy the DNS records it shows into cPanel → **Zone Editor**
+   and wait until Resend says *Verified*.
+6. **Paystack:** Settings → API Keys & Webhooks → Webhook URL `https://sweetcomputersandcommunication.com/api/webhooks/paystack`.
+7. After launch: add `https://sweetcomputersandcommunication.com` in Google Search Console and submit `https://sweetcomputersandcommunication.com/sitemap.xml`.
+8. Check: `https://sweetcomputersandcommunication.com/api/health` shows `"status":"ok"`, and `https://www.sweetcomputersandcommunication.com` lands on `https://sweetcomputersandcommunication.com`.
+
+### General notes
 
 - Map the domain/subdomain to the app in the Node.js app's *Application URL*. cPanel writes the Passenger
   directives into that domain's `.htaccess` — don't remove them.
@@ -149,7 +180,7 @@ then on the server run `npm ci --omit=dev && npx prisma generate`.
 - **Single-domain deployment** is used: Express serves both `/api/*` and the built SPA, so there is no CORS
   or API-proxy configuration. (Serving `client/dist` separately from `public_html` is possible but not recommended:
   it would need an `.htaccess` SPA fallback and a reverse proxy for `/api`.)
-- Paystack webhooks go to `https://your-domain/api/webhooks/paystack` — must be publicly reachable over HTTPS (see “Payments” below).
+- Paystack webhooks go to `https://sweetcomputersandcommunication.com/api/webhooks/paystack` — must be publicly reachable over HTTPS (see “Payments” below).
 
 ### Payments: Paystack and bank transfer
 
@@ -159,7 +190,7 @@ then on the server run `npm ci --omit=dev && npx prisma generate`.
 2. Copy the **Secret key** into `PAYSTACK_SECRET_KEY` and the **Public key** into `PAYSTACK_PUBLIC_KEY`
    (cPanel → Setup Node.js App → Environment variables, or `.env` locally). Never commit them. Restart the app.
    Start with the **test** keys (`sk_test_…`): checkout and orders show “Test mode — no real money”.
-3. Set **Webhook URL** to `https://your-domain/api/webhooks/paystack` (do this for test and live separately).
+3. Set **Webhook URL** to `https://sweetcomputersandcommunication.com/api/webhooks/paystack` (do this for test and live separately).
    Leave `PAYSTACK_WEBHOOK_SECRET` empty — Paystack signs webhooks with your secret key.
 4. You don't need to set a callback URL in Paystack; the store sends one with each payment.
 5. Test: place an order, pay with one of Paystack's published test cards, and check that the order shows **Paid**
@@ -189,7 +220,7 @@ order with **Record a refund** so reports and the customer stay up to date.
 Customers must confirm their email address before they can sign in, so email has to work in production.
 If neither Resend nor SMTP is configured, the sign-up page shows “Account sign-up is temporarily unavailable” (guest checkout still works).
 
-1. Create an account at resend.com → **Domains → Add domain** → enter your domain (a subdomain such as `mail.your-domain` is fine).
+1. Create an account at resend.com → **Domains → Add domain** → enter your domain (a subdomain such as `mail.sweetcomputersandcommunication.com` is fine).
 2. Resend shows DNS records (SPF/MX on a `send` subdomain and a DKIM TXT record). In cPanel open **Domains → Zone Editor → Manage**
    for the domain and add each record exactly as shown. Optionally add a DMARC TXT record (`_dmarc`, e.g. `v=DMARC1; p=none;`).
 3. Back in Resend click **Verify**; DNS can take from minutes to a few hours.

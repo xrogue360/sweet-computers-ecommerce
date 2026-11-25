@@ -37,6 +37,19 @@ export function createApp(): Express {
   // Behind cPanel's Apache/LiteSpeed proxy: needed for correct req.ip, secure cookies.
   if (env.TRUST_PROXY) app.set('trust proxy', 1);
 
+  // One address only: www.<domain> ↔ <domain> redirects to the host in APP_URL. Besides SEO
+  // (no duplicate pages), this matters because the CSRF check only accepts APP_URL's origin,
+  // so forms would fail on the other host.
+  if (isProd) {
+    const canonical = new URL(env.APP_URL);
+    const host = canonical.hostname.toLowerCase();
+    const twin = host.startsWith('www.') ? host.slice(4) : `www.${host}`;
+    app.use((req, res, next) => {
+      if (req.hostname.toLowerCase() !== twin) return next();
+      res.redirect(req.method === 'GET' || req.method === 'HEAD' ? 301 : 308, canonical.origin + req.originalUrl);
+    });
+  }
+
   app.use(
     helmet({
       contentSecurityPolicy: {

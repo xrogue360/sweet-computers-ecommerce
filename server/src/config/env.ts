@@ -60,7 +60,7 @@ function load(): Env {
     if (/CHANGE_ME/i.test(env.SESSION_SECRET)) throw new Error('SESSION_SECRET still has the example value.');
   }
   if (env.RESEND_API_KEY && !/@/.test(env.MAIL_FROM)) {
-    throw new Error('MAIL_FROM must be set (e.g. "Sweet Computers <no-reply@yourdomain.com>") when RESEND_API_KEY is used.');
+    throw new Error('MAIL_FROM must be set (e.g. "Sweet Computers <no-reply@sweetcomputersandcommunication.com>") when RESEND_API_KEY is used.');
   }
   return env;
 }
