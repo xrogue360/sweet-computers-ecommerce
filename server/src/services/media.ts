@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { env } from '../config/env';
@@ -18,15 +18,11 @@ export function uploadDir(): string {
 }
 
 let root: string | undefined;
-/** The app folder (the one whose package.json lists the workspaces), wherever the server was started from. */
+/** The app folder (the one holding app.js, the cPanel startup file), wherever the server was started from. */
 function projectRoot(): string {
   if (root) return root;
   for (let dir = __dirname; ; dir = path.dirname(dir)) {
-    try {
-      if (JSON.parse(readFileSync(path.join(dir, 'package.json'), 'utf8')).workspaces) return (root = dir);
-    } catch {
-      // no package.json here; keep walking up
-    }
+    if (existsSync(path.join(dir, 'app.js')) && existsSync(path.join(dir, 'package.json'))) return (root = dir);
     if (path.dirname(dir) === dir) return (root = process.cwd());
   }
 }

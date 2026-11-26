@@ -24,7 +24,8 @@
     "seed:base": "tsx prisma/seed-base.ts",
     "seed:dev": "tsx prisma/seed-dev.ts",
     "admin:create": "tsx prisma/create-admin.ts",
-    "preflight": "tsx prisma/preflight.ts"
+    "preflight": "tsx prisma/preflight.ts",
+    "package": "node scripts/package-release.cjs"
   },
   "prisma": {
     "schema": "prisma/schema.prisma"

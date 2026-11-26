@@ -25,6 +25,57 @@ Record the plan's limits: **max MySQL connections per user**, **memory per proce
 **entry processes**, **inodes**, and **disk quota**. `node_modules` is roughly 300–400 MB / ~40k files —
 check it fits within the inode quota.
 
+## Deploying without a terminal (HorganHost: shell access is off)
+
+Checked on HorganHost (account `sweetcom`): Setup Node.js App offers Node **24.6.0**, MySQL is **8.0**, SSL/TLS is
+available, but **shell access is disabled** (SSH logs in, then says "Shell access is not enabled"). Until support
+enables it, deploy with these steps; no commands are typed on the server. Tested end to end locally against an
+empty database (install → db:setup twice → admin:create → preflight → start).
+
+**On your PC**
+
+1. `npm run package` → `release/sweet-release-<date>.zip` (about 1 MB: built site, migrations, setup tools,
+   production `package.json`; never your `.env`).
+
+**In cPanel (first time)**
+
+2. **MySQL Database Wizard:** database `sweetcom_store`, user `sweetcom_app`, a long password made of **letters and
+   numbers only** (symbols would need URL-encoding in `DATABASE_URL`), privileges **ALL PRIVILEGES**.
+3. **Setup Node.js App → Create Application:** Node.js version **24.6.0**, Application mode **Production**,
+   Application root `sweetapp` (NOT inside `public_html`), Application URL `sweetcomputersandcommunication.com`,
+   Application startup file `app.js`. Click **Create**, then **Stop App**.
+4. **File Manager →** open the `sweetapp` folder → **Upload** the zip → back in File Manager select it → **Extract**
+   (into `/home/sweetcom/sweetapp`) → delete the zip.
+5. **Setup Node.js App →** edit the app → **Environment variables → Add variable** for each:
+
+   | Name | Value |
+   |---|---|
+   | `NODE_ENV` | `production` |
+   | `APP_URL` | `https://sweetcomputersandcommunication.com` |
+   | `TRUST_PROXY` | `true` |
+   | `DATABASE_URL` | `mysql://sweetcom_app:PASSWORD@localhost:3306/sweetcom_store?connection_limit=5&pool_timeout=20` |
+   | `SESSION_SECRET` | 64 random letters/numbers (e.g. from a password generator) |
+   | `RESEND_API_KEY`, `MAIL_FROM` | from Resend; `MAIL_FROM="Sweet Computers <no-reply@sweetcomputersandcommunication.com>"` |
+   | `ADMIN_ALERT_EMAIL` | inbox for new-order alerts |
+   | `PAYSTACK_SECRET_KEY`, `PAYSTACK_PUBLIC_KEY` | when ready |
+
+   Click **Save**.
+6. Click **Run NPM Install** and wait for it to finish (a few minutes).
+7. **Run JS script → `db:setup`**: creates the tables and the base data (safe to run again).
+8. Owner account: add two temporary variables `ADMIN_EMAIL` and `ADMIN_PASSWORD` (12+ characters, letters, a number),
+   **Save**, **Run JS script → `admin:create`**, then **delete both variables** and **Save** again.
+9. **Start App** (or **Restart**). Open `https://sweetcomputersandcommunication.com/api/health`: it should show `"status":"ok","db":"ok"`.
+10. **Run JS script → `preflight`** and fix anything marked FAIL.
+
+**Updating the site later**
+
+`npm run package` → upload the new zip into `sweetapp` → **Extract** and allow overwriting → delete the zip →
+**Run NPM Install** (only needed if dependencies changed; harmless otherwise) → **Run JS script → `db:setup`** →
+**Restart**. The `uploads/` folder (product images) is not in the zip, so it is never overwritten.
+
+If a button run shows an error, copy the text into a message; the app's log is in `sweetapp/stderr.log` (or the
+path shown in the Node.js app screen).
+
 ## 1. Create the MySQL database and user
 
 1. cPanel → **MySQL Databases**.

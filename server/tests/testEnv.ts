@@ -15,6 +15,8 @@ export function configureTestEnv() {
   process.env.NODE_ENV = 'test';
   process.env.APP_URL = 'http://localhost:5173';
   process.env.SESSION_SECRET ||= 'test-secret-test-secret-test-secret-123456';
+  // Tests never use a real email provider (emails are captured in sentTestEmails instead).
   process.env.SMTP_HOST = '';
+  process.env.RESEND_API_KEY = '';
   process.env.TRUST_PROXY = 'false';
 }

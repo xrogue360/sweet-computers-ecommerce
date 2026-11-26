@@ -21,7 +21,7 @@ systemRouter.get('/health', async (_req, res) => {
       paystack: paystackMode(),
       smtp: emailProvider() ? 'configured' : 'unconfigured',
       email: emailProvider() ?? 'unconfigured',
-      media: env.CLOUDINARY_CLOUD_NAME ? 'configured' : 'unconfigured',
+      media: env.CLOUDINARY_CLOUD_NAME ? 'cloudinary' : 'server',
     },
     time: new Date().toISOString(),
   });
