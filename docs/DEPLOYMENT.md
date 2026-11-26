@@ -55,7 +55,7 @@ empty database (install → db:setup twice → admin:create → preflight → st
    | `TRUST_PROXY` | `true` |
    | `DATABASE_URL` | `mysql://sweetcom_app:PASSWORD@localhost:3306/sweetcom_store?connection_limit=5&pool_timeout=20` |
    | `SESSION_SECRET` | 64 random letters/numbers (e.g. from a password generator) |
-   | `RESEND_API_KEY`, `MAIL_FROM` | from Resend; `MAIL_FROM="Sweet Computers <no-reply@sweetcomputersandcommunication.com>"` |
+   | `RESEND_API_KEY`, `MAIL_FROM` | from Resend; `MAIL_FROM="Sweet Computers <no-reply@info.sweetcomputersandcommunication.com>"` |
    | `ADMIN_ALERT_EMAIL` | inbox for new-order alerts |
    | `PAYSTACK_SECRET_KEY`, `PAYSTACK_PUBLIC_KEY` | when ready |
 
@@ -122,7 +122,7 @@ Then add **Environment variables** (same screen) — see `.env.example` for desc
 | `SESSION_SECRET` | 64+ random chars: `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"` |
 | `TRUST_PROXY` | `true` |
 | `LOG_LEVEL` | `info` |
-| `RESEND_API_KEY`, `MAIL_FROM`, `ADMIN_ALERT_EMAIL` | **Recommended email setup** — see “Email with Resend” below. `MAIL_FROM` must be on the domain you verified in Resend, e.g. `"Sweet Computers <no-reply@sweetcomputersandcommunication.com>"` |
+| `RESEND_API_KEY`, `MAIL_FROM`, `ADMIN_ALERT_EMAIL` | **Recommended email setup** — see “Email with Resend” below. `MAIL_FROM` must be on the domain you verified in Resend, e.g. `"Sweet Computers <no-reply@info.sweetcomputersandcommunication.com>"` |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS` | Alternative to Resend: a cPanel email account (e.g. `mail.sweetcomputersandcommunication.com`, port 465, secure `true`). Ignored when `RESEND_API_KEY` is set |
 | `PAYSTACK_PUBLIC_KEY`, `PAYSTACK_SECRET_KEY` | Phase 4 — start with `pk_test_`/`sk_test_` keys |
 | `UPLOAD_DIR` | Optional. Folder for uploaded images; defaults to `uploads/` in the app folder |
@@ -212,11 +212,11 @@ from the main address).
    | `NODE_ENV` | `production` |
    | `APP_URL` | `https://sweetcomputersandcommunication.com` (exactly; no `www`, no trailing slash) |
    | `TRUST_PROXY` | `true` |
-   | `MAIL_FROM` | `"Sweet Computers <no-reply@sweetcomputersandcommunication.com>"` |
+   | `MAIL_FROM` | `"Sweet Computers <no-reply@info.sweetcomputersandcommunication.com>"` |
    | `ADMIN_ALERT_EMAIL` | the inbox that should get new-order alerts |
    | `DATABASE_URL`, `SESSION_SECRET`, `RESEND_API_KEY`, `PAYSTACK_*` | your own secret values (never in git) |
 
-5. **Resend:** Domains → Add domain → `sweetcomputersandcommunication.com`, then copy the DNS records it shows into cPanel → **Zone Editor**
+5. **Resend:** done. The verified sending domain is `info.sweetcomputersandcommunication.com`, so `MAIL_FROM` must use an address on it (e.g. `no-reply@info.sweetcomputersandcommunication.com`).
    and wait until Resend says *Verified*.
 6. **Paystack:** Settings → API Keys & Webhooks → Webhook URL `https://sweetcomputersandcommunication.com/api/webhooks/paystack`.
 7. After launch: add `https://sweetcomputersandcommunication.com` in Google Search Console and submit `https://sweetcomputersandcommunication.com/sitemap.xml`.
