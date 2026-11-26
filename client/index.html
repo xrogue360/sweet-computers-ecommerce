@@ -8,9 +8,30 @@
     <meta name="description" content="Laptops, desktops, accessories, networking and communication equipment, and software — delivered across Nigeria." />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <script src="/theme-init.js"></script>
+    <style>
+      /* First-load preloader: plain HTML/CSS so it shows before any JavaScript downloads.
+         It appears only if loading takes longer than ~0.3s, and is removed once the app has mounted. */
+      #sc-preloader{position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#fff;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;opacity:0;animation:sc-pre-in .3s ease .3s forwards;transition:opacity .35s ease,visibility .35s ease}
+      html.dark #sc-preloader{background:#0b1220}
+      #sc-preloader.sc-done{opacity:0!important;visibility:hidden;animation:none}
+      #sc-preloader .sc-mark{position:relative;width:72px;height:72px}
+      #sc-preloader .sc-mark img{position:absolute;inset:12px;width:48px;height:48px;border-radius:11px}
+      #sc-preloader .sc-ring{position:absolute;inset:0;border-radius:50%;border:3px solid rgba(37,99,235,.15);border-top-color:#2563eb;border-right-color:#38bdf8;animation:sc-spin .9s linear infinite}
+      #sc-preloader .sc-name{font-size:15px;font-weight:700;letter-spacing:-.01em;color:#0b1b3f;text-align:center;line-height:1.3}
+      #sc-preloader .sc-name small{display:block;font-size:12px;font-weight:500;color:#64748b}
+      html.dark #sc-preloader .sc-name{color:#fff}
+      html.dark #sc-preloader .sc-name small{color:#94a3b8}
+      @keyframes sc-spin{to{transform:rotate(360deg)}}
+      @keyframes sc-pre-in{to{opacity:1}}
+      @media (prefers-reduced-motion:reduce){#sc-preloader .sc-ring{animation-duration:2.4s}}
+    </style>
   </head>
   <body>
     <noscript>Please enable JavaScript to shop at Sweet Computers and Communication.</noscript>
+    <div id="sc-preloader" role="status" aria-live="polite" aria-label="Loading Sweet Computers and Communication">
+      <div class="sc-mark"><span class="sc-ring"></span><img src="/favicon.svg" alt="" width="48" height="48" /></div>
+      <div class="sc-name">Sweet Computers<small>and Communication</small></div>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

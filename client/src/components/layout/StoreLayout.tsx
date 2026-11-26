@@ -5,6 +5,7 @@ import { Footer } from './Footer';
 import { Skeleton } from '@/components/ui/misc';
 import { useSettings } from '@/hooks/useStore';
 import { useMe } from '@/hooks/useAuth';
+import { RouteLoading } from '@/components/shared/Loading';
 
 function MaintenanceNotice({ message }: { message: string }) {
   return (
@@ -33,7 +34,7 @@ export function StoreLayout() {
         <MaintenanceNotice message={maintenance?.message ?? ''} />
       ) : (
         <main id="main" className="flex-1">
-          <Suspense fallback={<div className="mx-auto min-h-[100dvh] max-w-7xl space-y-4 px-4 py-10"><Skeleton className="h-10 w-1/3" /><Skeleton className="h-64 w-full" /></div>}>
+          <Suspense fallback={<div className="mx-auto min-h-[100dvh] max-w-7xl space-y-4 px-4 py-10"><RouteLoading /><Skeleton className="h-10 w-1/3" /><Skeleton className="h-64 w-full" /></div>}>
             <Outlet />
           </Suspense>
         </main>

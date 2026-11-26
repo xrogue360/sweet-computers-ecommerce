@@ -5,6 +5,7 @@ import { Toaster, toast } from 'sonner';
 import { takeFlashMessage } from '@/hooks/useAuth';
 import App from './App';
 import { ErrorBoundary } from '@/components/shared/ErrorBoundary';
+import { PreloaderDone, TopLoadingBar } from '@/components/shared/Loading';
 import { ApiError } from '@/lib/api';
 import '@fontsource-variable/inter/wght.css'; // self-hosted Inter (no third-party font request)
 import './styles/index.css';
@@ -26,8 +27,10 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>
+        <TopLoadingBar />
         <Suspense fallback={null}>
           <App />
+          <PreloaderDone />
         </Suspense>
         <Toaster position="top-center" richColors closeButton />
       </QueryClientProvider>

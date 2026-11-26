@@ -1,5 +1,6 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
+import { hidePreloader } from './Loading';
 
 interface State {
   error: Error | null;
@@ -13,6 +14,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
+    hidePreloader();
     console.error('UI error', error, info.componentStack);
   }
 

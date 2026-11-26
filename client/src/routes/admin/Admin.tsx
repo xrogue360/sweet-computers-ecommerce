@@ -12,6 +12,7 @@ import { hasPermission, useMe } from '@/hooks/useAuth';
 import { useDocumentMeta } from '@/hooks/useDocumentMeta';
 import { api } from '@/lib/api';
 import { cn } from '@/lib/utils';
+import { RouteLoading } from '@/components/shared/Loading';
 
 /** Navigation is filtered by permission; the API enforces the same permissions on every request. */
 const NAV = [
@@ -107,7 +108,7 @@ export function AdminLayout() {
           </div>
         </header>
         <main id="main" className="p-4 sm:p-6">
-          <Suspense fallback={<Skeleton className="h-64 w-full" />}>
+          <Suspense fallback={<><RouteLoading /><Skeleton className="h-64 w-full" /></>}>
             <Outlet />
           </Suspense>
         </main>
