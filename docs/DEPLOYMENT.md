@@ -217,7 +217,6 @@ from the main address).
    | `DATABASE_URL`, `SESSION_SECRET`, `RESEND_API_KEY`, `PAYSTACK_*` | your own secret values (never in git) |
 
 5. **Resend:** done. The verified sending domain is `info.sweetcomputersandcommunication.com`, so `MAIL_FROM` must use an address on it (e.g. `no-reply@info.sweetcomputersandcommunication.com`).
-   and wait until Resend says *Verified*.
 6. **Paystack:** Settings → API Keys & Webhooks → Webhook URL `https://sweetcomputersandcommunication.com/api/webhooks/paystack`.
 7. After launch: add `https://sweetcomputersandcommunication.com` in Google Search Console and submit `https://sweetcomputersandcommunication.com/sitemap.xml`.
 8. Check: `https://sweetcomputersandcommunication.com/api/health` shows `"status":"ok"`, and `https://www.sweetcomputersandcommunication.com` lands on `https://sweetcomputersandcommunication.com`.
