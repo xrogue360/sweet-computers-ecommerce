@@ -21,6 +21,12 @@ const app = path.join(out, 'app');
 const run = (cmd) => execSync(cmd, { cwd: root, stdio: 'inherit' });
 const version = (pkg) => JSON.parse(fs.readFileSync(path.join(root, 'node_modules', pkg, 'package.json'), 'utf8')).version;
 
+/** Wraps a shell command so it runs in the real app folder (resolving the package.json symlink). */
+function inAppFolder(cmd) {
+  if (cmd.includes("'")) throw new Error('command must not contain single quotes');
+  return `node -e "process.chdir(require('path').dirname(require('fs').realpathSync('package.json')));require('child_process').execSync('${cmd}',{stdio:'inherit'})"`;
+}
+
 async function main() {
   if (!process.argv.includes('--skip-build')) run('npm run build');
 
@@ -60,12 +66,14 @@ async function main() {
     private: true,
     description: rootPkg.description,
     engines: rootPkg.engines,
+    // cPanel/CloudLinux runs npm from ~/nodevenv/<app>/<ver>/lib, where package.json is a symlink to
+    // the app folder; each script first moves to the real app folder so relative paths work.
     scripts: {
       start: 'node app.js',
-      postinstall: 'prisma generate',
-      'db:setup': 'prisma migrate deploy && node tools/seed-base.cjs',
-      'admin:create': 'node tools/create-admin.cjs',
-      preflight: 'node tools/preflight.cjs',
+      postinstall: inAppFolder('npx prisma generate'),
+      'db:setup': inAppFolder('npx prisma migrate deploy && node tools/seed-base.cjs'),
+      'admin:create': inAppFolder('node tools/create-admin.cjs'),
+      preflight: inAppFolder('node tools/preflight.cjs'),
     },
     prisma: { schema: 'prisma/schema.prisma' },
     dependencies: Object.fromEntries(Object.entries(deps).sort()),

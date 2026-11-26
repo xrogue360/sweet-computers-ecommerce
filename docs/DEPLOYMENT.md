@@ -25,7 +25,20 @@ Record the plan's limits: **max MySQL connections per user**, **memory per proce
 **entry processes**, **inodes**, and **disk quota**. `node_modules` is roughly 300–400 MB / ~40k files —
 check it fits within the inode quota.
 
-## Deploying without a terminal (HorganHost: shell access is off)
+## HorganHost facts (checked 2026-11-26)
+
+- Web server is **LiteSpeed** with `lsnode` (not Phusion Passenger); the app detects it via `LSNODE_SOCKET`.
+- Database is **MariaDB 10.11** (not MySQL 8); migrations and the app work on it.
+- **SSH works** (enabled by support): `ssh -i ~/.ssh/horganhost sweetcom@51.222.158.107` (key-based).
+  npm runs in `~/nodevenv/sweetapp/24/lib`, where `package.json` is a symlink to `~/sweetapp`; the release's
+  scripts change into the real app folder first.
+- Live since 2026-11-26: app root `~/sweetapp`, Node 24.6.0, mode Production.
+
+**Updating over SSH:** `npm run package` → copy the zip to `~/sweetapp` → `unzip -o` → in
+`source ~/nodevenv/sweetapp/24/bin/activate && cd ~/sweetapp`: `npm install --omit=dev` (if dependencies changed)
+→ `npm run db:setup` (needs the app's env vars in the shell) → `cloudlinux-selector restart --interpreter nodejs --app-root sweetapp`.
+
+## Deploying without a terminal (cPanel buttons only)
 
 Checked on HorganHost (account `sweetcom`): Setup Node.js App offers Node **24.6.0**, MySQL is **8.0**, SSL/TLS is
 available, but **shell access is disabled** (SSH logs in, then says "Shell access is not enabled"). Until support
