@@ -2,7 +2,7 @@
   "name": "sweet-computers",
   "version": "0.1.0",
   "private": true,
-  "description": "Sweet Computers and Communications e-commerce platform (React + Express + MySQL/Prisma)",
+  "description": "Sweet Computers and Communication e-commerce platform (React + Express + MySQL/Prisma)",
   "workspaces": [
     "client",
     "server"

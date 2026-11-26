@@ -25,7 +25,7 @@ export function Footer() {
     queryFn: () => api<{ pages: { slug: string; title: string }[] }>('/pages').then((r) => r.pages),
     staleTime: 5 * 60_000,
   });
-  const name = s?.['store.name'] || 'Sweet Computers and Communications';
+  const name = s?.['store.name'] || 'Sweet Computers and Communication';
   const email = s?.['contact.email'];
   const phone = s?.['contact.phone'];
   const wa = s?.['contact.whatsapp'] ? whatsappLink(s['contact.whatsapp']) : null;

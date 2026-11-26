@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 
 /** Sets title/description/robots/canonical for SPA routes (full SSR meta arrives in Phase 7). */
 export function useDocumentMeta(opts: { title?: string; description?: string; noindex?: boolean; storeName?: string }) {
-  const { title, description, noindex, storeName = 'Sweet Computers and Communications' } = opts;
+  const { title, description, noindex, storeName = 'Sweet Computers and Communication' } = opts;
   useEffect(() => {
     document.title = title ? `${title} | ${storeName}` : storeName;
     setMeta('description', description);

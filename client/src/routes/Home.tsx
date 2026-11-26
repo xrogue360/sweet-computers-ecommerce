@@ -125,7 +125,7 @@ function Section({ s }: { s: HomeSectionDTO }) {
 export default function Home() {
   const { data: s } = useSettings();
   const home = useHome();
-  const name = s?.['store.name'] || 'Sweet Computers and Communications';
+  const name = s?.['store.name'] || 'Sweet Computers and Communication';
   useDocumentMeta({ description: s?.['seo.defaults']?.description || undefined, storeName: name });
 
   return (

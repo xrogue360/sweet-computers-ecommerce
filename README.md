@@ -1,4 +1,4 @@
-# Sweet Computers and Communications — e-commerce platform
+# Sweet Computers and Communication — e-commerce platform
 
 Premium Nigerian technology store (NGN, English). React SPA + Express REST API + MySQL 8 via Prisma,
 built to run on **HorganHost cPanel shared hosting** (Setup Node.js App / Passenger) — no Docker,

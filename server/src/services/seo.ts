@@ -52,7 +52,7 @@ const PRIVATE_PREFIXES = ['/admin', '/account', '/checkout', '/cart', '/login', 
  */
 export async function metaForPath(pathname: string): Promise<PageMeta> {
   const s = await getPublicSettings();
-  const store = s['store.name'] || 'Sweet Computers and Communications';
+  const store = s['store.name'] || 'Sweet Computers and Communication';
   const seo = s['seo.defaults'];
   const fallback: PageMeta = {
     siteName: store,

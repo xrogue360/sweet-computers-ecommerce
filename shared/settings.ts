@@ -38,7 +38,7 @@ export interface StoreSettings {
 export type SettingKey = keyof StoreSettings;
 
 export const SETTING_DEFAULTS: { [K in SettingKey]: { value: StoreSettings[K]; public: boolean } } = {
-  'store.name': { value: 'Sweet Computers and Communications', public: true },
+  'store.name': { value: 'Sweet Computers and Communication', public: true },
   'store.tagline': { value: '', public: true },
   'store.logoUrl': { value: '', public: true },
   'store.faviconUrl': { value: '', public: true },
@@ -59,7 +59,7 @@ export const SETTING_DEFAULTS: { [K in SettingKey]: { value: StoreSettings[K]; p
     public: true,
   },
   'seo.defaults': {
-    value: { title: 'Sweet Computers and Communications', description: '', ogImageUrl: '' },
+    value: { title: 'Sweet Computers and Communication', description: '', ogImageUrl: '' },
     public: true,
   },
   'store.maintenance': { value: { enabled: false, message: '' }, public: true },

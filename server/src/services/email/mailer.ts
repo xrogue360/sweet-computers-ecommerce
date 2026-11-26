@@ -59,7 +59,7 @@ async function sendViaResend(to: string, email: RenderedEmail) {
 export async function getBrand(): Promise<Brand> {
   const s = await getPublicSettings();
   return {
-    storeName: s['store.name'] || 'Sweet Computers and Communications',
+    storeName: s['store.name'] || 'Sweet Computers and Communication',
     logoUrl: s['store.logoUrl'] ? absoluteUrl(s['store.logoUrl']) : '',
     supportEmail: s['contact.email'] || '',
     supportPhone: s['contact.phone'] || '',

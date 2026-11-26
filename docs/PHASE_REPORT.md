@@ -7,7 +7,7 @@
 
 - In production the app now redirects `www.<domain>` to the host in `APP_URL` (301 for page loads, 308 for form posts). Without it, visitors on `www.` would see the site but every sign-in, cart and checkout request would fail the CSRF origin check. Checked in production mode: www (any letter case) redirects with path and query kept; the main domain is served normally.
 - DEPLOYMENT.md has a step-by-step section for the domain (DNS, SSL, Force HTTPS, the exact environment values, Resend, Paystack webhook, Search Console); the placeholder "your-domain" is replaced everywhere.
-- Note: the domain says "communication" (singular) while the store name says "Communications".
+- The store name is now "Sweet Computers and Communication" (singular), matching the domain: defaults, logo text, page title, emails, SEO and docs. The product category "Communications" (phones, tablets) is unchanged.
 
 ## Change · 2026-11-25 · Image uploads stored on the server (Cloudinary optional)
 

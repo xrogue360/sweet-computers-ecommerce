@@ -1,4 +1,4 @@
-// Sweet Computers and Communications — MySQL 8 schema (Prisma).
+// Sweet Computers and Communication — MySQL 8 schema (Prisma).
 // All money columns are DECIMAL(14,2) in NGN. Never use Float for money.
 // Connection limits for shared hosting are set through DATABASE_URL
 // (e.g. ?connection_limit=5&pool_timeout=20) — see docs/DEPLOYMENT.md.
