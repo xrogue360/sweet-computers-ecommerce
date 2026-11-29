@@ -212,8 +212,13 @@ describe('search (MySQL)', () => {
     const c = await browserClient(app);
     await registerVerified(c, { firstName: 'H', lastName: 'S', email, password: 'Passw0rd99' });
     await c.get(`/api/products?q=router ${RUN}`);
-    await new Promise((r) => setTimeout(r, 200)); // history write is fire-and-forget
-    expect((await c.get('/api/search/history')).body.queries).toEqual([`router ${RUN}`]);
+    // History is written fire-and-forget: poll (up to 3s) rather than guess a delay on slow machines.
+    let queries: string[] = [];
+    for (let i = 0; i < 30 && !queries.length; i++) {
+      await new Promise((r) => setTimeout(r, 100));
+      queries = (await c.get('/api/search/history')).body.queries;
+    }
+    expect(queries).toEqual([`router ${RUN}`]);
     await c.agent.delete('/api/search/history').set('x-csrf-token', c.csrf);
     expect((await c.get('/api/search/history')).body.queries).toEqual([]);
     expect((await request(app).get('/api/search/history')).status).toBe(401);
