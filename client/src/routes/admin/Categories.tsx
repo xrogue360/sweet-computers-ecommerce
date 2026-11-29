@@ -171,10 +171,16 @@ export function Brands() {
       <PageHeader title="Brands" actions={<Button size="sm" onClick={() => { setError(null); setF({ name: '', logoUrl: '', isVisible: true }); }}><Plus /> Add brand</Button>} />
       {q.isPending ? <Skeleton className="h-64" /> : q.isError ? <Alert variant="error">{q.error.message}</Alert> : (
         <Table caption="Brands" minWidth={520}>
-          <thead><tr><Th>Name</Th><Th className="text-right">Products</Th><Th>Status</Th><Th className="text-right">Actions</Th></tr></thead>
+          <thead><tr><Th className="w-24">Logo</Th><Th>Name</Th><Th className="text-right">Products</Th><Th>Status</Th><Th className="text-right">Actions</Th></tr></thead>
           <tbody>
             {q.data.map((b) => (
               <tr key={b.id}>
+                <Td>
+                  {/* White tile so dark logos (Apple, ASUS, Sony) stay visible in dark mode. */}
+                  <span className="flex h-10 w-20 items-center justify-center rounded border bg-white p-1">
+                    {b.logoUrl ? <img src={b.logoUrl} alt={`${b.name} logo`} className="max-h-full max-w-full object-contain" loading="lazy" /> : <span className="text-[10px] text-slate-400">No logo</span>}
+                  </span>
+                </Td>
                 <Td className="font-medium">{b.name}</Td>
                 <Td className="text-right tabular-nums">{b._count.products}</Td>
                 <Td><Badge variant={b.isVisible ? 'success' : 'muted'}>{b.isVisible ? 'Visible' : 'Hidden'}</Badge></Td>
