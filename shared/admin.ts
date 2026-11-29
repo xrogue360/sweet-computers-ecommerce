@@ -251,5 +251,7 @@ export interface DashboardDTO {
   topSellers: { productId: string | null; title: string; quantity: number; revenue: string }[];
   categoryRevenue: { category: string; revenue: string }[];
   paymentsByMethod: { method: string; count: number; amount: string }[];
+  /** Orders placed in the range, by current status (every order, paid or not). */
+  ordersByStatus: { status: string; count: number }[];
   lowStockItems: { inventoryId: string; sku: string; title: string; available: number; threshold: number }[];
 }

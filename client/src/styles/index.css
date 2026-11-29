@@ -4,6 +4,9 @@
 
 /* Brand tokens — deep navy, electric blue, subtle cyan, refined grays. */
 :root {
+  /* Chart categorical slots (validated for colour-blind separation and 3:1 contrast on --card). */
+  --viz-1: #2a78d6;
+  --viz-2: #eb6834;
   --background: #ffffff;
   --foreground: #0f172a;
   --muted: #f1f5f9;
@@ -29,6 +32,8 @@
 }
 
 .dark {
+  --viz-1: #3987e5;
+  --viz-2: #d95926;
   --background: #060d1f;
   --foreground: #e2e8f0;
   --muted: #0f1a33;

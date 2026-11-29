@@ -52,7 +52,7 @@ adminOpsRouter.get('/dashboard', requirePermission('dashboard.view'), async (req
   if (to.getTime() - from.getTime() > 400 * 86_400_000) throw badRequest('Choose a range of at most 400 days.');
 
   const paidInRange: Prisma.OrderWhereInput = { paymentStatus: { in: ['PAID', 'PARTIALLY_REFUNDED'] }, placedAt: { gte: from, lte: to } };
-  const [revenue, orders, pendingOrders, awaiting, customers, newCustomers, products, published, stockCounts, byDay, top, byCategory, payments, lowItems] = await Promise.all([
+  const [revenue, orders, pendingOrders, awaiting, customers, newCustomers, products, published, stockCounts, byDay, top, byCategory, payments, lowItems, byStatus] = await Promise.all([
     prisma.order.aggregate({ where: paidInRange, _sum: { grandTotal: true } }),
     prisma.order.count({ where: { placedAt: { gte: from, lte: to } } }),
     prisma.order.count({ where: { status: { in: ['PENDING_PAYMENT', 'PAYMENT_CONFIRMED', 'PROCESSING', 'PACKED'] } } }),
@@ -94,6 +94,7 @@ adminOpsRouter.get('/dashboard', requirePermission('dashboard.view'), async (req
       WHERE i.trackInventory = true AND (i.onHand - i.reserved) <= i.lowStockThreshold
         AND (p.id IS NULL OR p.hasVariants = false) AND (v.id IS NULL OR v.isActive = true)
       ORDER BY available ASC LIMIT 12`,
+    prisma.order.groupBy({ by: ['status'], where: { placedAt: { gte: from, lte: to } }, _count: { _all: true } }),
   ]);
 
   const body: DashboardDTO = {
@@ -114,6 +115,7 @@ adminOpsRouter.get('/dashboard', requirePermission('dashboard.view'), async (req
     topSellers: top.map((t) => ({ productId: t.productId, title: t.title, quantity: Number(t.quantity), revenue: new Prisma.Decimal(t.revenue).toFixed(2) })),
     categoryRevenue: byCategory.map((c) => ({ category: c.category, revenue: new Prisma.Decimal(c.revenue).toFixed(2) })),
     paymentsByMethod: payments.map((p) => ({ method: p.method, count: p._count._all, amount: (p._sum.amount ?? new Prisma.Decimal(0)).toFixed(2) })),
+    ordersByStatus: byStatus.map((s) => ({ status: s.status, count: s._count._all })),
     lowStockItems: lowItems.map((l) => ({ inventoryId: l.inventoryId, sku: l.sku, title: l.title, available: Number(l.available), threshold: Number(l.threshold) })),
   };
   res.json(body);

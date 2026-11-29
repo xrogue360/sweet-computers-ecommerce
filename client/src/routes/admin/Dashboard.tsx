@@ -9,99 +9,17 @@ import { Input } from '@/components/ui/input';
 import { hasPermission, useMe } from '@/hooks/useAuth';
 import { api } from '@/lib/api';
 import { formatNaira } from '@/lib/utils';
+import { ORDER_STATUSES, ORDER_STATUS_LABEL } from '@shared/orders';
+import { DailyBars, HBars, MeasureToggle, ShareBar, fillDays } from '@/components/admin/charts';
 
 const iso = (d: Date) => d.toISOString().slice(0, 10);
-
-/** Every day in range (so days without sales show as zero, not gaps). */
-function fillDays(from: string, to: string, rows: DashboardDTO['salesByDay']) {
-  const out: { date: string; revenue: number; orders: number }[] = [];
-  const byDate = new Map(rows.map((r) => [r.date, r]));
-  for (let d = new Date(`${from.slice(0, 10)}T00:00:00Z`); iso(d) <= to.slice(0, 10); d = new Date(d.getTime() + 86_400_000)) {
-    const r = byDate.get(iso(d));
-    out.push({ date: iso(d), revenue: r ? Number(r.revenue) : 0, orders: r?.orders ?? 0 });
-  }
-  return out;
-}
-
-/** Single-series daily revenue bars: one brand hue, 4px rounded tops, hover tooltip, table view. */
-function RevenueChart({ data }: { data: ReturnType<typeof fillDays> }) {
-  const [hover, setHover] = useState<number | null>(null);
-  const max = Math.max(...data.map((d) => d.revenue), 1);
-  const W = 720;
-  const H = 220;
-  const pad = { top: 12, right: 8, bottom: 22, left: 8 };
-  const innerH = H - pad.top - pad.bottom;
-  const slot = (W - pad.left - pad.right) / data.length;
-  const barW = Math.max(2, slot - 2); // 2px surface gap between bars
-  const ticks = [0.5, 1].map((f) => f * max);
-  const h = hover !== null ? data[hover] : null;
-
-  return (
-    <div>
-      <div className="relative">
-        <svg viewBox={`0 0 ${W} ${H}`} className="h-56 w-full" role="img" aria-label={`Daily revenue, ${data[0]?.date} to ${data.at(-1)?.date}. Peak ${formatNaira(max)}.`}>
-          {ticks.map((t) => {
-            const y = pad.top + innerH - (t / max) * innerH;
-            return <line key={t} x1={pad.left} x2={W - pad.right} y1={y} y2={y} stroke="var(--border)" strokeDasharray="3 3" />;
-          })}
-          <line x1={pad.left} x2={W - pad.right} y1={pad.top + innerH} y2={pad.top + innerH} stroke="var(--border)" />
-          {data.map((d, i) => {
-            const bh = d.revenue > 0 ? Math.max(2, (d.revenue / max) * innerH) : 0;
-            const x = pad.left + i * slot + (slot - barW) / 2;
-            const y = pad.top + innerH - bh;
-            const r = Math.min(4, barW / 2, bh);
-            return (
-              <g key={d.date}>
-                {bh > 0 && (
-                  <path
-                    d={`M${x},${pad.top + innerH} V${y + r} Q${x},${y} ${x + r},${y} H${x + barW - r} Q${x + barW},${y} ${x + barW},${y + r} V${pad.top + innerH} Z`}
-                    fill="var(--primary)"
-                    opacity={hover === null || hover === i ? 1 : 0.45}
-                  />
-                )}
-                {/* Hit target: the full column, larger than the mark. */}
-                <rect x={pad.left + i * slot} y={pad.top} width={slot} height={innerH} fill="transparent" onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)} />
-              </g>
-            );
-          })}
-          {[0, data.length - 1].map((i) => (
-            <text key={i} x={i === 0 ? pad.left : W - pad.right} y={H - 6} textAnchor={i === 0 ? 'start' : 'end'} fontSize="11" fill="var(--muted-foreground)">
-              {data[i]?.date}
-            </text>
-          ))}
-        </svg>
-        {h && hover !== null && (
-          <div
-            className="pointer-events-none absolute top-2 z-10 rounded-md border bg-card px-3 py-2 text-xs shadow-lg"
-            style={{ left: `${Math.min(80, Math.max(0, ((hover + 0.5) / data.length) * 100 - 10))}%` }}
-            role="status"
-          >
-            <p className="font-semibold">{new Date(`${h.date}T00:00:00Z`).toLocaleDateString('en-NG', { dateStyle: 'medium', timeZone: 'UTC' })}</p>
-            <p>{formatNaira(h.revenue)} · {h.orders} {h.orders === 1 ? 'order' : 'orders'}</p>
-          </div>
-        )}
-      </div>
-      <details className="mt-2 text-sm">
-        <summary className="cursor-pointer text-xs font-medium text-primary">View as table</summary>
-        <div className="mt-2 max-h-60 overflow-y-auto">
-          <table className="w-full text-xs">
-            <thead><tr><th className="text-left">Date</th><th className="text-right">Orders</th><th className="text-right">Revenue</th></tr></thead>
-            <tbody>
-              {data.filter((d) => d.orders > 0).map((d) => (
-                <tr key={d.date}><td>{d.date}</td><td className="text-right">{d.orders}</td><td className="text-right">{formatNaira(d.revenue)}</td></tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </details>
-    </div>
-  );
-}
+const PAYMENT_LABEL: Record<string, string> = { PAYSTACK: 'Paystack (card, bank, USSD)', BANK_TRANSFER: 'Bank transfer' };
 
 export default function Dashboard() {
   const { data: me } = useMe();
   const [to, setTo] = useState(iso(new Date()));
   const [from, setFrom] = useState(iso(new Date(Date.now() - 29 * 86_400_000)));
+  const [measure, setMeasure] = useState<'revenue' | 'orders'>('revenue');
   const canView = hasPermission(me, 'dashboard.view');
   const q = useQuery({
     queryKey: ['admin', 'dashboard', from, to],
@@ -119,7 +37,8 @@ export default function Dashboard() {
   }
 
   const d = q.data;
-  const days = d ? fillDays(d.range.from, d.range.to, d.salesByDay) : [];
+  const days = d ? fillDays(d.range.from, d.range.to, d.salesByDay, (date) => ({ date, revenue: '0', orders: 0 })) : [];
+  const statusRows = d ? ORDER_STATUSES.map((st) => ({ key: st, label: ORDER_STATUS_LABEL[st], value: d.ordersByStatus.find((x) => x.status === st)?.count ?? 0 })).filter((r) => r.value > 0) : [];
   return (
     <div className="space-y-6">
       <PageHeader
@@ -138,7 +57,7 @@ export default function Dashboard() {
       ) : (
         <>
           {d.totals.orders === 0 && (
-            <Alert variant="info" title="No orders yet">Sales figures will fill in once checkout and payments go live (Phase 4). Catalog, customer and stock figures below are live.</Alert>
+            <Alert variant="info" title="No orders yet">Sales charts fill in as orders are paid. Catalog, customer and stock figures are live.</Alert>
           )}
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <StatTile label="Revenue (paid)" value={formatNaira(d.totals.revenue)} hint="Selected range" />
@@ -150,29 +69,47 @@ export default function Dashboard() {
           </div>
 
           <Card className="p-5">
-            <h2 className="font-semibold">Revenue by day</h2>
-            {d.salesByDay.length ? <RevenueChart data={days} /> : <p className="py-10 text-center text-sm text-muted-foreground">No paid orders in this range.</p>}
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-semibold">{measure === 'revenue' ? 'Revenue by day' : 'Paid orders by day'}</h2>
+              <MeasureToggle label="Measure" value={measure} onChange={setMeasure} options={[{ key: 'revenue', label: 'Revenue' }, { key: 'orders', label: 'Orders' }]} />
+            </div>
+            {d.salesByDay.length ? (
+              measure === 'revenue' ? (
+                <DailyBars label="Revenue" format={(n) => formatNaira(n)} data={days.map((x) => ({ date: x.date, value: Number(x.revenue) }))} detail={(i) => { const o = days[i]!.orders; return `${o} ${o === 1 ? 'order' : 'orders'}`; }} />
+              ) : (
+                <DailyBars label="Paid orders" format={(n) => String(Math.round(n))} data={days.map((x) => ({ date: x.date, value: x.orders }))} detail={(i) => formatNaira(days[i]!.revenue)} />
+              )
+            ) : <p className="py-10 text-center text-sm text-muted-foreground">No paid orders in this range.</p>}
           </Card>
 
-          <div className="grid gap-6 lg:grid-cols-2">
-            <div>
-              <h2 className="mb-2 font-semibold">Top sellers</h2>
+          <div className="grid gap-6 lg:grid-cols-2 [&>*]:min-w-0">
+            <Card className="p-5">
+              <h2 className="mb-1 font-semibold">Orders by status</h2>
+              <p className="mb-4 text-xs text-muted-foreground">Every order placed in this range, by where it is now.</p>
+              {statusRows.length ? <HBars label="Orders by status" valueHead="Orders" format={(n) => String(n)} rows={statusRows} /> : <p className="py-6 text-center text-sm text-muted-foreground">No orders in this range.</p>}
+            </Card>
+            <Card className="p-5">
+              <h2 className="mb-1 font-semibold">Payments by method</h2>
+              <p className="mb-4 text-xs text-muted-foreground">Successful payments received in this range.</p>
+              {d.paymentsByMethod.length ? (
+                <ShareBar label="Payments by method" format={(n) => formatNaira(n)} parts={[...d.paymentsByMethod].sort((x, y) => (x.method === 'PAYSTACK' ? -1 : y.method === 'PAYSTACK' ? 1 : 0)).map((p) => ({ key: p.method, label: PAYMENT_LABEL[p.method] ?? p.method, value: Number(p.amount), count: p.count }))} />
+              ) : <p className="py-6 text-center text-sm text-muted-foreground">No payments in this range.</p>}
+            </Card>
+          </div>
+
+          <div className="grid gap-6 lg:grid-cols-2 [&>*]:min-w-0">
+            <Card className="p-5">
+              <h2 className="mb-4 font-semibold">Top sellers <span className="text-xs font-normal text-muted-foreground">by units sold</span></h2>
               {d.topSellers.length ? (
-                <Table minWidth={360} caption="Top selling products">
-                  <thead><tr><Th>Product</Th><Th className="text-right">Qty</Th><Th className="text-right">Revenue</Th></tr></thead>
-                  <tbody>{d.topSellers.map((t, i) => <tr key={i}><Td>{t.title}</Td><Td className="text-right tabular-nums">{t.quantity}</Td><Td className="text-right tabular-nums">{formatNaira(t.revenue)}</Td></tr>)}</tbody>
-                </Table>
-              ) : <Card className="p-5 text-sm text-muted-foreground">No sales in this range.</Card>}
-            </div>
-            <div>
-              <h2 className="mb-2 font-semibold">Revenue by category</h2>
+                <HBars label="Top sellers by units sold" valueHead="Units" format={(n) => String(n)} rows={d.topSellers.map((t, i) => ({ key: t.productId ?? String(i), label: t.title, value: t.quantity, detail: `Revenue ${formatNaira(t.revenue)}` }))} />
+              ) : <p className="py-6 text-center text-sm text-muted-foreground">No sales in this range.</p>}
+            </Card>
+            <Card className="p-5">
+              <h2 className="mb-4 font-semibold">Revenue by category</h2>
               {d.categoryRevenue.length ? (
-                <Table minWidth={320} caption="Revenue by category">
-                  <thead><tr><Th>Category</Th><Th className="text-right">Revenue</Th></tr></thead>
-                  <tbody>{d.categoryRevenue.map((c) => <tr key={c.category}><Td>{c.category}</Td><Td className="text-right tabular-nums">{formatNaira(c.revenue)}</Td></tr>)}</tbody>
-                </Table>
-              ) : <Card className="p-5 text-sm text-muted-foreground">No sales in this range.</Card>}
-            </div>
+                <HBars label="Revenue by category" valueHead="Revenue" format={(n) => formatNaira(n)} rows={d.categoryRevenue.map((c) => ({ key: c.category, label: c.category, value: Number(c.revenue) }))} />
+              ) : <p className="py-6 text-center text-sm text-muted-foreground">No sales in this range.</p>}
+            </Card>
           </div>
 
           <div>
