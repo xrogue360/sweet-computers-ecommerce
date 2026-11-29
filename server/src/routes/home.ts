@@ -96,6 +96,17 @@ homeRouter.get('/home', async (_req, res) => {
         // Only shown when an admin has written the content — no invented claims.
         if (cfg.items?.length) sections.push({ ...base, kind: 'why_us', items: cfg.items.slice(0, 6) });
         break;
+      case 'brands': {
+        // Logo strip: visible brands that have a logo (brands without one stay in the shop filters only).
+        const brands = await prisma.brand.findMany({
+          where: { isVisible: true, logoUrl: { not: null } },
+          orderBy: { name: 'asc' },
+          take: cfg.limit ?? 24,
+          select: { name: true, slug: true, logoUrl: true },
+        });
+        if (brands.length) sections.push({ ...base, kind: 'brands', brands: brands.map((b) => ({ name: b.name, slug: b.slug, logoUrl: b.logoUrl! })) });
+        break;
+      }
       case 'reviews': {
         const reviews = await prisma.review.findMany({
           where: { status: 'APPROVED', rating: { gte: 4 }, body: { not: null }, product: { isPublished: true } },

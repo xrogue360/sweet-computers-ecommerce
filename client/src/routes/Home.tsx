@@ -97,6 +97,27 @@ function Section({ s }: { s: HomeSectionDTO }) {
           </ul>
         </section>
       );
+    case 'brands':
+      return (
+        <section aria-labelledby="brands-heading" className="mx-auto max-w-7xl px-4 py-10">
+          <h2 id="brands-heading" className="mb-6 text-2xl font-bold tracking-tight text-navy dark:text-white">{s.title}</h2>
+          <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-7">
+            {s.brands.map((b) => (
+              <li key={b.slug}>
+                {/* White tile in both themes so every logo (including black ones) stays legible. */}
+                <Link
+                  to={`/shop?brand=${encodeURIComponent(b.slug)}`}
+                  aria-label={`Shop ${b.name}`}
+                  title={b.name}
+                  className="flex h-20 items-center justify-center rounded-xl border bg-white p-3 transition hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                >
+                  <img src={b.logoUrl} alt={b.name} loading="lazy" decoding="async" className="max-h-12 w-auto max-w-full object-contain" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      );
     case 'reviews':
       return (
         <section aria-labelledby="reviews-heading" className="bg-secondary/50 py-10">

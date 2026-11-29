@@ -193,7 +193,8 @@ export type HomeSectionDTO =
   | { key: string; title: string; kind: 'categories' }
   | { key: string; title: string; kind: 'recently_viewed' | 'recommended' | 'newsletter' }
   | { key: string; title: string; kind: 'why_us'; items: { title: string; text: string; icon?: string }[] }
-  | { key: string; title: string; kind: 'reviews'; reviews: (ReviewDTO & { product: { title: string; slug: string } })[] };
+  | { key: string; title: string; kind: 'reviews'; reviews: (ReviewDTO & { product: { title: string; slug: string } })[] }
+  | { key: string; title: string; kind: 'brands'; brands: { name: string; slug: string; logoUrl: string }[] };
 
 export interface BannerDTO {
   id: string;

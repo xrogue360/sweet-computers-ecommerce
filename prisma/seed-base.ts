@@ -29,6 +29,7 @@ const HOME_SECTIONS = [
   ['recently_viewed', 'Recently Viewed'],
   ['why_us', 'Why Shop With Us'],
   ['reviews', 'Customer Reviews'],
+  ['brands', 'Brands We Sell'],
   ['newsletter', 'Newsletter'],
 ] as const;
 
