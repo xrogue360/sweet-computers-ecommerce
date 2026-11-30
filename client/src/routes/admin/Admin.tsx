@@ -1,5 +1,5 @@
-import { Suspense } from 'react';
-import { Link, NavLink, Outlet, ScrollRestoration } from 'react-router';
+import { Suspense, useEffect } from 'react';
+import { Link, NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft, BarChart3, Bell, Boxes, FileText, HelpCircle, History, KeyRound, LayoutDashboard, LifeBuoy, Mail, Megaphone, Package, Settings as SettingsIcon, ShieldCheck, ShoppingBag, Star, Tag, Tags, Truck, UserCog, Users } from 'lucide-react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -16,26 +16,26 @@ import { RouteLoading } from '@/components/shared/Loading';
 
 /** Navigation is filtered by permission; the API enforces the same permissions on every request. */
 const NAV = [
-  { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true, perm: null },
-  { to: '/admin/orders', label: 'Orders', icon: ShoppingBag, perm: 'orders.read' },
-  { to: '/admin/products', label: 'Products', icon: Package, perm: 'products.read' },
-  { to: '/admin/categories', label: 'Categories', icon: Tags, perm: 'categories.write' },
-  { to: '/admin/brands', label: 'Brands', icon: Tag, perm: 'categories.write' },
-  { to: '/admin/inventory', label: 'Inventory', icon: Boxes, perm: 'inventory.read' },
-  { to: '/admin/customers', label: 'Customers', icon: Users, perm: 'customers.read' },
-  { to: '/admin/marketing', label: 'Promotions & banners', icon: Megaphone, perm: 'promotions.write' },
-  { to: '/admin/reviews', label: 'Reviews', icon: Star, perm: 'reviews.moderate' },
-  { to: '/admin/support', label: 'Support', icon: LifeBuoy, perm: 'support.manage' },
-  { to: '/admin/faq', label: 'FAQ', icon: HelpCircle, perm: 'support.manage' },
-  { to: '/admin/newsletter', label: 'Newsletter', icon: Mail, perm: 'newsletter.manage' },
-  { to: '/admin/digital', label: 'Digital delivery', icon: KeyRound, perm: 'orders.write' },
-  { to: '/admin/reports', label: 'Reports', icon: BarChart3, perm: 'dashboard.view' },
-  { to: '/admin/pages', label: 'Pages & policies', icon: FileText, perm: 'settings.write' },
-  { to: '/admin/staff', label: 'Staff', icon: UserCog, perm: 'staff.manage' },
-  { to: '/admin/delivery', label: 'Delivery', icon: Truck, perm: 'settings.write' },
-  { to: '/admin/settings', label: 'Settings', icon: SettingsIcon, perm: 'settings.write' },
-  { to: '/admin/roles', label: 'Roles & permissions', icon: ShieldCheck, perm: 'staff.manage' },
-  { to: '/admin/audit-log', label: 'Audit log', icon: History, perm: 'audit.read' },
+  { group: 'Overview', to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true, perm: null },
+  { group: 'Overview', to: '/admin/orders', label: 'Orders', icon: ShoppingBag, perm: 'orders.read' },
+  { group: 'Overview', to: '/admin/reports', label: 'Reports', icon: BarChart3, perm: 'dashboard.view' },
+  { group: 'Catalogue', to: '/admin/products', label: 'Products', icon: Package, perm: 'products.read' },
+  { group: 'Catalogue', to: '/admin/categories', label: 'Categories', icon: Tags, perm: 'categories.write' },
+  { group: 'Catalogue', to: '/admin/brands', label: 'Brands', icon: Tag, perm: 'categories.write' },
+  { group: 'Catalogue', to: '/admin/inventory', label: 'Inventory', icon: Boxes, perm: 'inventory.read' },
+  { group: 'Catalogue', to: '/admin/digital', label: 'Digital delivery', icon: KeyRound, perm: 'orders.write' },
+  { group: 'Customers', to: '/admin/customers', label: 'Customers', icon: Users, perm: 'customers.read' },
+  { group: 'Customers', to: '/admin/reviews', label: 'Reviews', icon: Star, perm: 'reviews.moderate' },
+  { group: 'Customers', to: '/admin/support', label: 'Support', icon: LifeBuoy, perm: 'support.manage' },
+  { group: 'Customers', to: '/admin/faq', label: 'FAQ', icon: HelpCircle, perm: 'support.manage' },
+  { group: 'Marketing', to: '/admin/marketing', label: 'Promotions & banners', icon: Megaphone, perm: 'promotions.write' },
+  { group: 'Marketing', to: '/admin/newsletter', label: 'Newsletter', icon: Mail, perm: 'newsletter.manage' },
+  { group: 'Store setup', to: '/admin/settings', label: 'Settings', icon: SettingsIcon, perm: 'settings.write' },
+  { group: 'Store setup', to: '/admin/delivery', label: 'Delivery', icon: Truck, perm: 'settings.write' },
+  { group: 'Store setup', to: '/admin/pages', label: 'Pages & policies', icon: FileText, perm: 'settings.write' },
+  { group: 'Team', to: '/admin/staff', label: 'Staff', icon: UserCog, perm: 'staff.manage' },
+  { group: 'Team', to: '/admin/roles', label: 'Roles & permissions', icon: ShieldCheck, perm: 'staff.manage' },
+  { group: 'Team', to: '/admin/audit-log', label: 'Audit log', icon: History, perm: 'audit.read' },
 ] as const;
 
 interface StaffNotification { id: string; title: string; body: string | null; link: string | null; readAt: string | null; createdAt: string }
@@ -70,21 +70,31 @@ function Notifications() {
 export function AdminLayout() {
   useDocumentMeta({ title: 'Admin', noindex: true });
   const { data: user } = useMe();
+  const visible = NAV.filter((n) => !n.perm || hasPermission(user, n.perm));
+  const { pathname } = useLocation();
+  // Keep the current page's menu item in view (the menu scrolls on its own on desktop, sideways on phones).
+  useEffect(() => {
+    document.querySelector('nav[aria-label="Admin"] a[aria-current="page"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }, [pathname, visible.length]);
   return (
     <div className="flex min-h-dvh flex-col bg-muted/40 md:flex-row">
-      <aside className="border-b bg-navy text-white print:hidden md:sticky md:top-0 md:h-dvh md:w-64 md:shrink-0 md:border-b-0">
-        <div className="flex items-center justify-between p-4">
+      <aside className="border-b bg-navy text-white print:hidden md:sticky md:top-0 md:flex md:h-dvh md:w-64 md:shrink-0 md:flex-col md:border-b-0">
+        <div className="flex shrink-0 items-center justify-between p-4">
           <Logo onDark />
         </div>
-        <nav aria-label="Admin" className="px-2 pb-3">
-          <ul className="flex gap-1 overflow-x-auto md:flex-col">
-            {NAV.filter((n) => !n.perm || hasPermission(user, n.perm)).map(({ to, label, icon: Icon, ...n }) => (
+        {/* The menu scrolls by itself on desktop, so every item is reachable on short laptop screens. */}
+        <nav aria-label="Admin" className="admin-nav-scroll px-2 pb-3 md:min-h-0 md:flex-1 md:overflow-y-auto md:overscroll-contain">
+          <ul className="flex gap-1 overflow-x-auto md:flex-col md:gap-0.5 md:overflow-visible">
+            {visible.map(({ to, label, icon: Icon, group, ...n }, i) => (
               <li key={to} className="shrink-0">
+                {group !== visible[i - 1]?.group && (
+                  <p className={cn('hidden px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-white/45 md:block', i > 0 && 'mt-4')}>{group}</p>
+                )}
                 <NavLink
                   to={to}
                   end={'end' in n}
                   className={({ isActive }) =>
-                    cn('flex items-center gap-2 rounded-md px-3 py-2.5 text-sm font-medium text-white/75 hover:bg-white/10 hover:text-white', isActive && 'bg-white/15 text-white')
+                    cn('flex items-center gap-2 rounded-md px-3 py-2.5 text-sm font-medium text-white/75 hover:bg-white/10 hover:text-white md:py-2', isActive && 'bg-white/15 text-white')
                   }
                 >
                   <Icon className="size-4" aria-hidden /> {label}
