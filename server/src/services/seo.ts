@@ -25,6 +25,7 @@ export async function sitemapXml(): Promise<string> {
     url('/shop'),
     url('/contact'),
     url('/faq'),
+    url('/sitemap'),
     ...pages.map((p) => url(`/pages/${p.slug}`, p.updatedAt)),
     ...cats.filter((c) => !hidden.has(c.id)).map((c) => url(`/category/${c.slug}`)),
     ...products.map((p) => url(`/product/${p.slug}`, p.updatedAt)),
@@ -144,6 +145,7 @@ export async function metaForPath(pathname: string): Promise<PageMeta> {
   }
   if (pathname === '/faq') return { ...fallback, title: `Frequently asked questions | ${store}` };
   if (pathname === '/contact') return { ...fallback, title: `Contact us | ${store}` };
+  if (pathname === '/sitemap') return { ...fallback, title: `Sitemap | ${store}`, description: `Every category, brand and information page on ${store}.` };
   if (pathname === '/search') return { ...fallback, title: `Search | ${store}`, noindex: true };
   if (pathname === '/compare') return { ...fallback, title: `Compare products | ${store}`, noindex: true };
   return fallback;

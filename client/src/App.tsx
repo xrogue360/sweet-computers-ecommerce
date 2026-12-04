@@ -7,6 +7,7 @@ import NotFound from '@/routes/NotFound';
 
 // Code-split everything that isn't the landing page.
 const Shop = lazy(() => import('@/routes/Shop'));
+const Sitemap = lazy(() => import('@/routes/Sitemap'));
 const ProductPage = lazy(() => import('@/routes/ProductPage'));
 const Compare = lazy(() => import('@/routes/Compare'));
 const Cart = lazy(() => import('@/routes/Cart'));
@@ -71,6 +72,7 @@ const router = createBrowserRouter([
       { path: 'order/:orderNumber', element: <OrderPage /> },
       { path: 'contact', element: <Contact /> },
       { path: 'faq', element: <Faq /> },
+      { path: 'sitemap', element: <Sitemap /> },
       { path: 'pages/:slug', element: <CmsPage /> },
       { path: 'newsletter/unsubscribe', element: <Unsubscribe /> },
       { path: 'login', element: <Login /> },

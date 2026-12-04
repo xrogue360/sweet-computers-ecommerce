@@ -82,6 +82,9 @@ export function Footer() {
             <li>
               <Link to="/faq" className="hover:text-cyan">FAQ</Link>
             </li>
+            <li>
+              <Link to="/sitemap" className="hover:text-cyan">Sitemap</Link>
+            </li>
             {pages?.map((p) => (
               <li key={p.slug}>
                 <Link to={`/pages/${p.slug}`} className="hover:text-cyan">{p.title}</Link>
