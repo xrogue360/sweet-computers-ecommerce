@@ -39,7 +39,7 @@ export default function Sitemap() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8">
-      <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'Sitemap' }]} />
+      <Breadcrumbs items={[{ name: 'Sitemap' }]} />
       <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-navy dark:text-white">Sitemap</h1>
       <p className="mt-1 text-muted-foreground">Everything on the site, in one place.</p>
 
